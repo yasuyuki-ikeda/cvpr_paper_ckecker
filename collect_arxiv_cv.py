@@ -28,6 +28,8 @@ from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
+from trend import charts_html
+
 
 JST = ZoneInfo("Asia/Tokyo")
 RESULT_DIR = Path(__file__).resolve().parent / "result"
@@ -991,6 +993,7 @@ a { color: var(--link); }
 <body>
 <h1>Computer Vision &amp; Pattern Recognition 論文一覧</h1>
 <p>実行日ごとに直近7日間以内に投稿された論文を一覧化しています。リンク先の表で絞り込みと並べ替えができます。</p>
+__CHARTS__
 __ITEMS__
 </body>
 </html>
@@ -1016,8 +1019,10 @@ def write_index(result_dir):
             sections.append(f"<h2>{html.escape(day_dir.name)} 実行</h2>\n<ul>\n"
                             + "\n".join(items) + "\n</ul>")
     body = "\n".join(sections) or "<p>まだ結果がありません。</p>"
+    charts = charts_html(result_dir, [(name, HEADERS[first:first + count])
+                                      for name, first, count in HEADER_GROUPS[2:]])
     (result_dir / "index.html").write_text(
-        INDEX_TEMPLATE.replace("__ITEMS__", body), encoding="utf-8")
+        INDEX_TEMPLATE.replace("__CHARTS__", charts).replace("__ITEMS__", body), encoding="utf-8")
 
 
 SUMMARY_FIELDS = ("problem", "method", "advance")  # as written by summarize.py
